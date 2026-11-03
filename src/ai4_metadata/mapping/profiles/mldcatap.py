@@ -55,7 +55,11 @@ class MLDCATAPProfile(base.Profile):
 
     name = "mldcat-ap"
     description = "Map to MLDCAT-AP profile, with different renderings."
-    output_formats = (SupportedOutputFormats.jsonld, SupportedOutputFormats.ttl)
+    output_formats = (
+        SupportedOutputFormats.jsonld,
+        SupportedOutputFormats.ttl,
+        SupportedOutputFormats.xml,
+    )
     local_contexts = _LOCAL_CONTEXTS
     shapes_file = _ASSETS_DIR / "shacl/semic/mldcat-ap-2.1.0-SHACL.ttl"
 
@@ -152,6 +156,7 @@ PROFILE = MLDCATAPProfile()
 # NOTE(aloga): same signature as the previous implementation, which is kept for
 # backwards compatibility; the common logic lives in base.generate_mapping.
 generate_mapping = partial(base.generate_mapping, PROFILE)
+
 
 
 def format_link(key: str, value: str) -> Union[str, dict]:

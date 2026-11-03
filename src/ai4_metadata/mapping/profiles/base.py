@@ -27,6 +27,7 @@ class SupportedOutputFormats(str, enum.Enum):
 
     jsonld = "jsonld"
     ttl = "ttl"
+    xml = "xml"
     json = "json"
 
 
@@ -106,6 +107,8 @@ class Profile(abc.ABC):
             return json.dumps(document)
         elif to_format == SupportedOutputFormats.ttl:
             return str(self.to_graph(document).serialize(format="turtle"))
+        elif to_format == SupportedOutputFormats.xml:
+            return str(self.to_graph(document).serialize(format="xml"))
         else:
             raise ValueError(f"Unknown output format '{to_format}'.")
 
