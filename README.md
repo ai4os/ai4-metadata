@@ -143,6 +143,15 @@ should be rendered into, either JSON-LD (`jsonld`) or RDF Turtle (`ttl`):
 As with the MLDCAT-AP profile, the JSON-LD context needed to render the RDF
 output is bundled with the package, so no network access is needed.
 
+#### OAI Dublin Core profile
+
+The `oai_dc` profile maps AI4OS metadata in JSON or YAML format to an OAI Dublin
+Core XML document:
+
+    $ ai4-metadata map oai_dc src/ai4_metadata/assets/examples/sample-v2.mods.json --output sample-v2.oai_dc.xml
+
+XML is the default and only supported output format. Omit `--output` to print
+the result to stdout.
 
 ### Metadata migration
 

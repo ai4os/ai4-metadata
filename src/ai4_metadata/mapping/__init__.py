@@ -14,8 +14,10 @@ from ai4_metadata.mapping import registry
 from ai4_metadata.mapping.profiles import base
 from ai4_metadata.mapping.profiles import fair4ml
 from ai4_metadata.mapping.profiles import mldcatap
+from ai4_metadata.mapping.profiles import oaidc
 
 app = typer.Typer(help="Crosswalk between different metadata profiles and formats.")
+app.registered_commands += oaidc.app.registered_commands
 
 
 def map_file(
