@@ -5,7 +5,6 @@ import datetime
 import pathlib
 from typing_extensions import Annotated
 from typing import Any, Optional
-import warnings
 
 import typer
 
@@ -113,11 +112,4 @@ def _migrate_main():
     # script, in order to be compatible with previous versions of the package. However,
     # this will be not be supported in the next major version of the package, therfore
     # we mark it as deprecated and raise a warining
-    msg = (
-        "The 'ai4-metadata-migrate' command is deprecated and will be removed "
-        "in the next major version of the package, please use 'ai4-metadata migrate' "
-        "instead."
-    )
-    warnings.warn(msg, DeprecationWarning, stacklevel=2)
-    utils.format_rich_warning(DeprecationWarning(msg))
-    typer.run(_main)
+    utils.run_deprecated_script("migrate", "migrate", _main)
