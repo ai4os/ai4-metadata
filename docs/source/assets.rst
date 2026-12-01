@@ -22,7 +22,7 @@ MLDCAT-AP context
 * `Version 2.X.X <_static/json-ld/mldcat-ap-context-2.0.0.jsonld>`_
 
 FAIR4ML context
-**************
+***************
 
 * `Version 0.1.0 <_static/json-ld/fair4ml-0.1.0.jsonld>`_
 
