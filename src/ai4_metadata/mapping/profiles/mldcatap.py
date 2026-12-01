@@ -2,6 +2,7 @@
 
 import copy
 import pathlib
+from functools import partial
 from typing import Union
 
 from ai4_metadata import metadata
@@ -94,25 +95,9 @@ class MLDCATAPProfile(base.Profile):
 PROFILE = MLDCATAPProfile()
 
 
-def generate_mapping(
-    from_profile: SupportedInputProfiles,
-    from_metadata: dict,
-    to_format: SupportedOutputFormats,
-    metadata_version: MetadataVersions = MetadataVersions.V2,
-) -> str:
-    """Generate a mapping file for a given input and output format."""
-    if from_profile not in SupportedInputProfiles.__members__:
-        raise exceptions.InvalidMappingError(
-            msg=f"input format `{from_profile}` not supported for MLDCAT-API profile."
-        )
-
-    if to_format not in SupportedOutputFormats.__members__:
-        raise exceptions.InvalidMappingError(
-            msg=f"output format `{to_format}` not supported for MLDCAT-API profile."
-        )
-
-    document = PROFILE.to_jsonld(from_metadata, metadata_version)
-    return PROFILE.serialize(document, to_format)
+# NOTE(aloga): same signature as the previous implementation, which is kept for
+# backwards compatibility; the common logic lives in base.generate_mapping.
+generate_mapping = partial(base.generate_mapping, PROFILE)
 
 
 def format_link(key: str, value: str) -> Union[str, dict]:
