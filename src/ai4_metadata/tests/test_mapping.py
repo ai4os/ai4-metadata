@@ -9,8 +9,8 @@ from ai4_metadata.mapping.profiles import mldcatap
 
 
 def test_list_profiles():
-    """Test that the MLDCAT-AP profile is registered."""
-    assert registry.list_profiles() == ["mldcat-ap"]
+    """Test that the MLDCAT-AP and FAIR4ML profiles are registered."""
+    assert sorted(registry.list_profiles()) == ["fair4ml", "mldcat-ap"]
 
 
 def test_get_profile():

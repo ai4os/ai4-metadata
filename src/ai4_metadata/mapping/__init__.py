@@ -12,6 +12,7 @@ from ai4_metadata import utils
 from ai4_metadata import validate
 from ai4_metadata.mapping import registry
 from ai4_metadata.mapping.profiles import base
+from ai4_metadata.mapping.profiles import fair4ml
 from ai4_metadata.mapping.profiles import mldcatap
 
 app = typer.Typer(help="Crosswalk between different metadata profiles and formats.")
@@ -79,6 +80,45 @@ def map_file(
 
 
 @app.command(name="mldcat-ap", help=mldcatap.PROFILE.description)
+@app.command(name="fair4ml", help=fair4ml.PROFILE.description)
+def _map_fair4ml(
+    from_file: Annotated[
+        pathlib.Path,
+        typer.Argument(help="File to map from."),
+    ],
+    to_format: Annotated[
+        base.SupportedOutputFormats,
+        typer.Option(
+            "--output-format",
+            help="Format to map to. Note that this depends on the input format.",
+        ),
+    ],
+    from_profile: Annotated[
+        base.SupportedInputProfiles,
+        typer.Option("--input-profile", help="Profile to map from."),
+    ] = base.SupportedInputProfiles.ai4os,
+    output: Annotated[
+        Optional[pathlib.Path],
+        typer.Option("--output", "-o", help="Output file for generated mapping."),
+    ] = None,
+    metadata_version: Annotated[
+        Optional[metadata.MetadataVersions],
+        typer.Option(
+            help="AI4 application metadata version. Defaults to the latest.",
+        ),
+    ] = None,
+) -> None:
+    """Map an AI4 metadata file into the FAIR4ML profile."""
+    map_file(
+        registry.get_profile(fair4ml.PROFILE.name),
+        from_file,
+        to_format,
+        output,
+        metadata_version,
+    )
+
+
+@app.command(name="mldcat-ap", help=mldcatap.PROFILE.description)
 def _map_mldcatap(
     from_file: Annotated[
         pathlib.Path,
@@ -123,4 +163,4 @@ def _map_mldcatap(
     )
 
 
-__all__ = ["app", "map_file", "mldcatap", "registry"]
+__all__ = ["app", "fair4ml", "map_file", "mldcatap", "registry"]

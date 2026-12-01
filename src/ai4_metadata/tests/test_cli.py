@@ -128,3 +128,39 @@ def test_mldcat_app_invalid_metadata(invalid_instance_files):
             ],
         )
         assert result.exit_code == 1
+
+
+# FAIR4ML
+
+
+def test_fair4ml_generate_mapping(valid_instance_files):
+    """Test the CLI with a valid instance."""
+    formats = ["jsonld", "ttl"]
+    for aux_file, output in itertools.product(valid_instance_files, formats):
+        result = runner.invoke(
+            app,
+            [
+                "map",
+                "fair4ml",
+                aux_file.as_posix(),
+                "--output-format",
+                output,
+            ],
+        )
+        assert result.exit_code == 0
+
+
+def test_fair4ml_invalid_metadata(invalid_instance_files):
+    """Test the CLI with an invalid instance."""
+    for aux in invalid_instance_files:
+        result = runner.invoke(
+            app,
+            [
+                "map",
+                "fair4ml",
+                aux.as_posix(),
+                "--output-format",
+                "jsonld",
+            ],
+        )
+        assert result.exit_code == 1
