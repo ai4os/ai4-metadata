@@ -93,6 +93,30 @@ class Profile(abc.ABC):
             raise ValueError(f"Unknown output format '{to_format}'.")
 
 
+def generate_mapping(
+    profile: "Profile",
+    from_profile: SupportedInputProfiles,
+    from_metadata: dict,
+    to_format: SupportedOutputFormats,
+    metadata_version: metadata.MetadataVersions = metadata.MetadataVersions.V2,
+) -> str:
+    """Map metadata into a profile and serialize it into the given output format."""
+    if from_profile not in SupportedInputProfiles.__members__:
+        raise exceptions.InvalidMappingError(
+            msg=f"input format `{from_profile}` not supported for "
+            f"`{profile.name}` profile."
+        )
+
+    if to_format not in SupportedOutputFormats.__members__:
+        raise exceptions.InvalidMappingError(
+            msg=f"output format `{to_format}` not supported for "
+            f"`{profile.name}` profile."
+        )
+
+    document = profile.to_jsonld(from_metadata, metadata_version)
+    return profile.serialize(document, to_format)
+
+
 def resolve_context(context: Any, local_contexts: Dict[str, pathlib.Path]) -> List:
     """Replace remote JSON-LD contexts by their bundled copies.
 
