@@ -108,9 +108,8 @@ def _main(
 
     If you provide the --shema option, it will override the --metadata-version option.
     """
-    if metadata_version is None:
-        metadata_version = metadata.get_latest_version()
-    schema_file = schema or metadata.get_schema(metadata_version)
+    metadata_version = metadata_version or metadata.get_latest_version()
+    schema_file = schema or metadata.get_schema_file_for_version(metadata_version)
 
     if len(metadata_file) > 1:
         msg = (

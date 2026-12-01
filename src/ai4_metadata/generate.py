@@ -90,9 +90,7 @@ def _main(
     ] = None,
 ):
     """Generate an AI4 metadata schema."""
-    if metadata_version is None:
-        metadata_version = metadata.get_latest_version()
-    schema = metadata.get_schema(metadata_version)
+    metadata_version, schema = metadata.get_version_and_schema(metadata_version)
 
     try:
         generated_json = generate(schema, sample_values, required)
