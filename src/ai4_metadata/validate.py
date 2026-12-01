@@ -127,11 +127,9 @@ def _main(
         # invalid files, etc) and exit right away. For the rest of the exceptions we
         # just print the error and continue with the next file
         except (exceptions.FileNotFoundError, exceptions.InvalidFileError) as e:
-            utils.format_rich_error(e)
-            raise typer.Exit(2)
+            utils.format_rich_exit(e, 2)
         except exceptions.SchemaValidationError as e:
-            utils.format_rich_error(e)
-            raise typer.Exit(3)
+            utils.format_rich_exit(e, 3)
         except exceptions.MetadataValidationError as e:
             # This case does not need to exit, but to continue with the next file
             # and set the exit code to 1, so that at the end we exit with an error
@@ -140,8 +138,7 @@ def _main(
         except Exception as e:
             # If we arrive here is because we have an unexpected error, we print the
             # error and exit with an error code
-            utils.format_rich_error(e)
-            raise typer.Exit(4)
+            utils.format_rich_exit(e, 4)
         else:
             if not quiet:
                 utils.format_rich_ok(
