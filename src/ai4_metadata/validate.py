@@ -117,8 +117,7 @@ def _main(
             "Validating multiple files is deprecated and will be removed in the next "
             "major version of the package, please validate each file separately."
         )
-        warnings.warn(msg, DeprecationWarning, stacklevel=2)
-        utils.format_rich_warning(DeprecationWarning(msg))
+        utils.warn_deprecated(msg)
 
     exit_code = 0
     for instance_file in metadata_file:
@@ -158,11 +157,4 @@ def _validate_main():
     # script, in order to be compatible with previous versions of the package. However,
     # this will be not be supported in the next major version of the package, therfore
     # we mark it as deprecated and raise a warining
-    msg = (
-        "The 'ai4-metadata-validator' command is deprecated and will be removed "
-        "in the next major version of the package, please use 'ai4-metadata validate' "
-        "instead."
-    )
-    warnings.warn(msg, DeprecationWarning, stacklevel=2)
-    utils.format_rich_warning(DeprecationWarning(msg))
-    typer.run(_main)
+    utils.run_deprecated_script("validator", "validate", _main)

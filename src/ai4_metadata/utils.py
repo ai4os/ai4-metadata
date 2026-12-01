@@ -4,7 +4,9 @@ import json
 import os
 import pathlib
 import typing
+import warnings
 
+import typer
 import rich
 import rich.console
 import rich.highlighter
@@ -73,6 +75,37 @@ ALIGN_WARNING_PANEL: typing.Literal["left", "center", "right"] = "left"
 STYLE_WARNING_PANEL_BORDER = "bold yellow"
 ALIGN_OK_PANEL: typing.Literal["left", "center", "right"] = "left"
 STYLE_OK_PANEL_BORDER = "bold green"
+
+
+def format_rich_exit(
+    error: typing.Union[Exception, exceptions.BaseExceptionError],
+    code: int,
+) -> typing.NoReturn:
+    """Format an error using rich and exit with the given code."""
+    format_rich_error(error)
+    raise typer.Exit(code)
+
+
+def warn_deprecated(msg: str) -> None:
+    """Warn about a deprecated feature, both in warnings and in the console."""
+    warnings.warn(msg, DeprecationWarning, stacklevel=2)
+    format_rich_warning(DeprecationWarning(msg))
+
+
+def run_deprecated_script(
+    old_command: str, new_command: str, func: typing.Callable
+) -> None:
+    """Run a deprecated standalone script entry point.
+
+    It shows a deprecation notice pointing to the new command and runs the
+    given main function.
+    """
+    warn_deprecated(
+        f"The 'ai4-metadata-{old_command}' command is deprecated and will be "
+        f"removed in the next major version of the package, please use "
+        f"'ai4-metadata {new_command}' instead."
+    )
+    typer.run(func)
 
 
 def _get_rich_console(stderr: bool = False) -> rich.console.Console:
