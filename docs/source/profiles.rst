@@ -38,3 +38,23 @@ metadata fields to MLDCAT-AP terms.
 
 The result can be checked against the official MLDCAT-AP SHACL shapes with the
 ``--shacl`` option, which requires the ``shacl`` extra.
+
+FAIR4ML
+-------
+
+:Identifier: ``fair4ml``
+:Role: Output
+:Version: `FAIR4ML 0.1.0 <https://w3id.org/fair4ml>`_
+:Formats: JSON-LD (``jsonld``), RDF Turtle (``ttl``)
+
+FAIR4ML is a profile defined by the `RDA FAIR4ML Task Force
+<https://github.com/RDA-FAIR4ML>`_ to describe machine learning models in a FAIR
+way, using `schema.org <https://schema.org>`_ and
+`codemeta <https://w3id.org/codemeta>`_ terms, with a few extensions of its own.
+It is linked data (RDF), described by the `FAIR4ML vocabulary
+<https://w3id.org/fair4ml>`_.
+
+AI4 metadata is converted into FAIR4ML with ``ai4-metadata map fair4ml``. The
+conversion uses the official FAIR4ML JSON-LD context, bundled in :doc:`assets`,
+that maps the AI4 metadata fields to FAIR4ML terms. Since FAIR4ML does not define
+SHACL shapes, the ``--shacl`` option is not available for this profile.
