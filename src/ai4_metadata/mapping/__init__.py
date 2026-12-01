@@ -41,19 +41,16 @@ def map_file(
     try:
         validate.validate_file(from_file, schema)
     except exceptions.MetadataValidationError as e:
-        utils.format_rich_error(e)
-        raise typer.Exit(1)
+        utils.format_rich_exit(e, 1)
     except Exception as e:
-        utils.format_rich_error(e)
-        raise typer.Exit(4)
+        utils.format_rich_exit(e, 4)
 
     if to_format not in profile.output_formats:
         error = exceptions.InvalidMappingError(
             msg=f"output format `{to_format.value}` not supported for "
             f"`{profile.name}` profile."
         )
-        utils.format_rich_error(error)
-        raise typer.Exit(1)
+        utils.format_rich_exit(error, 1)
 
     from_metadata = utils.load_file(from_file)
     document = profile.to_jsonld(from_metadata, metadata_version)
@@ -62,13 +59,12 @@ def map_file(
         try:
             report = profile.validate_shacl(document)
         except exceptions.ShaclNotAvailableError as e:
-            utils.format_rich_error(e)
-            raise typer.Exit(5)
+            utils.format_rich_exit(e, 5)
         if not report.conforms:
-            utils.format_rich_error(
-                exceptions.ShaclValidationError(profile.name, report.text)
+            utils.format_rich_exit(
+                exceptions.ShaclValidationError(profile.name, report.text),
+                1,
             )
-            raise typer.Exit(1)
 
     mapping = profile.serialize(document, to_format)
 
