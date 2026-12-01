@@ -75,88 +75,117 @@ def map_file(
         typer.echo(mapping)
 
 
-@app.command(name="mldcat-ap", help=mldcatap.PROFILE.description)
-@app.command(name="fair4ml", help=fair4ml.PROFILE.description)
-def _map_fair4ml(
-    from_file: Annotated[
-        pathlib.Path,
-        typer.Argument(help="File to map from."),
-    ],
-    to_format: Annotated[
-        base.SupportedOutputFormats,
-        typer.Option(
-            "--output-format",
-            help="Format to map to. Note that this depends on the input format.",
-        ),
-    ],
-    from_profile: Annotated[
-        base.SupportedInputProfiles,
-        typer.Option("--input-profile", help="Profile to map from."),
-    ] = base.SupportedInputProfiles.ai4os,
-    output: Annotated[
-        Optional[pathlib.Path],
-        typer.Option("--output", "-o", help="Output file for generated mapping."),
-    ] = None,
-    metadata_version: Annotated[
-        Optional[metadata.MetadataVersions],
-        typer.Option(
-            help="AI4 application metadata version. Defaults to the latest.",
-        ),
-    ] = None,
+def _map_common(
+    profile: base.Profile,
+    from_file: pathlib.Path,
+    to_format: base.SupportedOutputFormats,
+    output: Optional[pathlib.Path],
+    metadata_version: Optional[metadata.MetadataVersions],
+    validate_shacl: bool = False,
 ) -> None:
-    """Map an AI4 metadata file into the FAIR4ML profile."""
-    map_file(
-        registry.get_profile(fair4ml.PROFILE.name),
-        from_file,
-        to_format,
-        output,
-        metadata_version,
-    )
+    map_file(profile, from_file, to_format, output, metadata_version, validate_shacl)
 
 
-@app.command(name="mldcat-ap", help=mldcatap.PROFILE.description)
-def _map_mldcatap(
-    from_file: Annotated[
-        pathlib.Path,
-        typer.Argument(help="File to map from."),
-    ],
-    to_format: Annotated[
-        base.SupportedOutputFormats,
-        typer.Option(
-            "--output-format",
-            help="Format to map to. Note that this depends on the input format.",
-        ),
-    ],
-    from_profile: Annotated[
-        base.SupportedInputProfiles,
-        typer.Option("--input-profile", help="Profile to map from."),
-    ] = base.SupportedInputProfiles.ai4os,
-    output: Annotated[
-        Optional[pathlib.Path],
-        typer.Option("--output", "-o", help="Output file for generated mapping."),
-    ] = None,
-    metadata_version: Annotated[
-        Optional[metadata.MetadataVersions],
-        typer.Option(help="AI4 application metadata version. Defaults to the latest."),
-    ] = None,
-    validate_shacl: Annotated[
-        bool,
-        typer.Option(
-            "--shacl",
-            help="Validate the mapping against the MLDCAT-AP SHACL shapes. Requires "
-            "the optional 'shacl' extra to be installed.",
-        ),
-    ] = False,
-) -> None:
-    """Map an AI4 metadata file into the MLDCAT-AP profile."""
-    map_file(
-        registry.get_profile(mldcatap.PROFILE.name),
-        from_file,
-        to_format,
-        output,
-        metadata_version,
-        validate_shacl,
-    )
+def _register_map_command(profile: base.Profile) -> None:
+    """Register a ``map`` CLI command for a profile.
+
+    All the profiles share the same command signature, which is defined once
+    here; the only difference is the ``--shacl`` option, which is only
+    registered for profiles that define SHACL shapes.
+    """
+    doc = f"Map an AI4 metadata file into the {profile.name} profile."
+    with_shacl = profile.shapes_file is not None
+
+    if with_shacl:
+
+        @app.command(name=profile.name, help=profile.description)
+        def _map_with_shacl(
+            from_file: Annotated[
+                pathlib.Path,
+                typer.Argument(help="File to map from."),
+            ],
+            to_format: Annotated[
+                base.SupportedOutputFormats,
+                typer.Option(
+                    "--output-format",
+                    help="Format to map to. Note that this depends on the input "
+                    "format.",
+                ),
+            ],
+            output: Annotated[
+                Optional[pathlib.Path],
+                typer.Option(
+                    "--output", "-o", help="Output file for generated mapping."
+                ),
+            ] = None,
+            metadata_version: Annotated[
+                Optional[metadata.MetadataVersions],
+                typer.Option(
+                    help="AI4 application metadata version. Defaults to the latest.",
+                ),
+            ] = None,
+            validate_shacl: Annotated[
+                bool,
+                typer.Option(
+                    "--shacl",
+                    help=(
+                        f"Validate the mapping against the {profile.name} SHACL "
+                        "shapes. Requires the optional 'shacl' extra to be "
+                        "installed."
+                    ),
+                ),
+            ] = False,
+        ) -> None:
+            _map_common(
+                profile,
+                from_file,
+                to_format,
+                output,
+                metadata_version,
+                validate_shacl,
+            )
+
+    else:
+
+        @app.command(name=profile.name, help=profile.description)
+        def _map_without_shacl(
+            from_file: Annotated[
+                pathlib.Path,
+                typer.Argument(help="File to map from."),
+            ],
+            to_format: Annotated[
+                base.SupportedOutputFormats,
+                typer.Option(
+                    "--output-format",
+                    help="Format to map to. Note that this depends on the input "
+                    "format.",
+                ),
+            ],
+            output: Annotated[
+                Optional[pathlib.Path],
+                typer.Option(
+                    "--output", "-o", help="Output file for generated mapping."
+                ),
+            ] = None,
+            metadata_version: Annotated[
+                Optional[metadata.MetadataVersions],
+                typer.Option(
+                    help="AI4 application metadata version. Defaults to the latest.",
+                ),
+            ] = None,
+        ) -> None:
+            _map_common(profile, from_file, to_format, output, metadata_version)
+
+    if with_shacl:
+        _map_with_shacl.__doc__ = doc
+    else:
+        _map_without_shacl.__doc__ = doc
+
+
+# NOTE(aloga): the commands are registered from the registry, so a new profile
+# only needs to be added there (see registry.py).
+for _profile in registry.list_profiles():
+    _register_map_command(registry.get_profile(_profile))
 
 
 __all__ = ["app", "fair4ml", "map_file", "mldcatap", "registry"]
