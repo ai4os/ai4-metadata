@@ -2,7 +2,7 @@
 
 import enum
 import pathlib
-from typing import Union
+from typing import Optional, Tuple, Union
 
 from jsonschema import validators
 import jsonschema.exceptions
@@ -55,6 +55,24 @@ def get_schema_file_from_metadata(metadata: dict) -> pathlib.Path:
         version = metadata["metadata_version"]
     except (KeyError, AttributeError):
         raise exceptions.InvalidMetadataError("no-file", "metadata_version not found")
+    return get_schema_file(version)
+
+
+def get_version_and_schema(
+    version: Optional[MetadataVersions] = None,
+) -> Tuple[MetadataVersions, dict]:
+    """Get a version (defaulting to the latest) and the schema for it."""
+    if version is None:
+        version = get_latest_version()
+    return version, get_schema(version)
+
+
+def get_schema_file_for_version(
+    version: Optional[MetadataVersions] = None,
+) -> pathlib.Path:
+    """Get the schema file path for a version, defaulting to the latest."""
+    if version is None:
+        version = get_latest_version()
     return get_schema_file(version)
 
 
