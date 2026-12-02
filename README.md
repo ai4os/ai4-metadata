@@ -124,6 +124,24 @@ print(report.conforms)
 print(report.text)
 ```
 
+#### FAIR4ML profile
+
+We also support the [FAIR4ML](https://w3id.org/fair4ml) profile defined by the
+[RDA FAIR4ML Task Force](https://www.rdahub.org/fair4ml/). FAIR4ML is a JSON-LD
+profile that describes machine learning models in a FAIR way, and is meant to be
+consumed by tools such as [FAIR4ML-Score](https://w3id.org/fair4ml/score).
+
+In order to map the `ai4` metadata into the FAIR4ML profile you can use the
+`ai4-metadata map fair4ml` subcommand. The input metadata file must be in the
+`ai4` metadata format (YAML or JSON). You can specify what format the metadata
+should be rendered into, either JSON-LD (`jsonld`) or RDF Turtle (`ttl`):
+
+    $ ai4-metadata map fair4ml src/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.fair4ml.jsonld
+    $ ai4-metadata map fair4ml src/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.fair4ml.ttl
+
+As with the MLDCAT-AP profile, the JSON-LD context needed to render the RDF
+output is bundled with the package, so no network access is needed.
+
 ### Metadata migration
 
 The metadata utilities provide a subcommand `ai4-metadata migrate` that can be
