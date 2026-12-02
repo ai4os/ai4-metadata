@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.5.0-rc.1](https://github.com/ai4os/ai4-metadata/compare/v2.4.2...v2.5.0-rc.1) (2026-12-02)
+
+
+### Features
+
+* add FAIR4ML output profile for metadata mapping ([8129a74](https://github.com/ai4os/ai4-metadata/commit/8129a74b67411ebe5dfa22dc26d1ff8e41f24a40))
+* add optional SHACL validation of MLDCAT-AP mappings ([00ca6be](https://github.com/ai4os/ai4-metadata/commit/00ca6be1352654c806d3908ec3ac9faa442a5e86))
+* allow a description in the rdf-vocabulary directive ([539705a](https://github.com/ai4os/ai4-metadata/commit/539705a8855fe22561c8d428024a78f7e5a151ad))
+* map MLDCAT-AP documents back into AI4 metadata ([a03ffd5](https://github.com/ai4os/ai4-metadata/commit/a03ffd54613e2a988212d0d0e91700c1f5d34272))
+
+
+### Bug Fixes
+
+* build RDF graphs from bundled JSON-LD contexts ([3713693](https://github.com/ai4os/ai4-metadata/commit/371369387faa02cc820e21dae6bd441e4aaa576c))
+* spell library vocabulary entries as in the schema ([e7bedbc](https://github.com/ai4os/ai4-metadata/commit/e7bedbc9b9ee34319cb520350a16cc31ddebcce7))
+
+
+### Documentation
+
+* add command line interface usage page ([4c031be](https://github.com/ai4os/ai4-metadata/commit/4c031be83c9c6f68fbe70346def35a59e235487c))
+* add metadata profiles page ([d1d733d](https://github.com/ai4os/ai4-metadata/commit/d1d733dc3a97c74fa0d0963525cb2fc248097354))
+* describe the FAIR4ML mapping in the README ([ac75b7f](https://github.com/ai4os/ai4-metadata/commit/ac75b7fef96b5cf46b2c8d631940309617eb7d69))
+* describe the reference vocabularies ([4a4471b](https://github.com/ai4os/ai4-metadata/commit/4a4471b51b9171c0b5f97f0290903876b5ce6f63))
+* describe the supported metadata profiles ([ed4b150](https://github.com/ai4os/ai4-metadata/commit/ed4b1504c7b7631daeb749373b368fb4956cf181))
+* document SHACL validation and bundled MLDCAT-AP assets ([31faa0d](https://github.com/ai4os/ai4-metadata/commit/31faa0d6e2208df85727613f6e58f8f137584b47))
+* fix short underline in title ([26397d9](https://github.com/ai4os/ai4-metadata/commit/26397d901a4c1e094597db8ad4521d9f573dc1e2))
+* fix the task type vocabulary base URI ([34d9b0e](https://github.com/ai4os/ai4-metadata/commit/34d9b0efeea8a124e4b0c77dceecc45fc7798db6))
+
 ## [2.4.2](https://github.com/ai4os/ai4-metadata/compare/v2.4.1...v2.4.2) (2025-11-10)
 
 
