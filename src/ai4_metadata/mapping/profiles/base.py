@@ -18,6 +18,8 @@ class SupportedInputProfiles(str, enum.Enum):
     """Supported input profiles for crosswalks."""
 
     ai4os = "ai4os"
+    mldcat_ap = "mldcat-ap"
+    fair4ml = "fair4ml"
 
 
 class SupportedOutputFormats(str, enum.Enum):
@@ -25,6 +27,7 @@ class SupportedOutputFormats(str, enum.Enum):
 
     jsonld = "jsonld"
     ttl = "ttl"
+    json = "json"
 
 
 class Profile(abc.ABC):
@@ -56,6 +59,20 @@ class Profile(abc.ABC):
         :param metadata_version: AI4 metadata version of ``from_metadata``.
         :return: JSON-LD document, including its ``@context``.
         """
+
+    def to_ai4(self, from_metadata: dict) -> dict:
+        """Map a document of this profile back into AI4 metadata.
+
+        Not all the profiles support reverse mapping; the default raises an
+        exception, and the profiles that do implement it override this method.
+
+        :raises InvalidMappingError: If the profile does not support reverse
+            mapping.
+        """
+        raise exceptions.InvalidMappingError(
+            msg=f"profile `{self.name}` does not support mapping back to AI4 "
+            "metadata."
+        )
 
     def to_graph(self, document: dict) -> rdflib.Graph:
         """Parse a JSON-LD document produced by this profile into an RDF graph.

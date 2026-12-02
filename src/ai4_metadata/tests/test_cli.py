@@ -6,6 +6,7 @@ import typer.testing
 
 import ai4_metadata
 from ai4_metadata import cli
+from ai4_metadata import utils
 
 runner = typer.testing.CliRunner()
 app = cli.app
@@ -164,3 +165,59 @@ def test_fair4ml_invalid_metadata(invalid_instance_files):
             ],
         )
         assert result.exit_code == 1
+
+
+# Map back to AI4 metadata
+
+
+def test_map_ai4_round_trip(valid_instance_files, tmp_path):
+    """Test mapping an MLDCAT-AP document back into AI4 metadata."""
+    for aux_file in valid_instance_files:
+        mldcat = tmp_path / "out.mldcat.jsonld"
+        result = runner.invoke(
+            app,
+            [
+                "map",
+                "mldcat-ap",
+                aux_file.as_posix(),
+                "--output-format",
+                "jsonld",
+                "-o",
+                mldcat.as_posix(),
+            ],
+        )
+        assert result.exit_code == 0, result.stdout
+
+        back = tmp_path / "out.ai4.json"
+        result = runner.invoke(
+            app,
+            [
+                "map",
+                "ai4",
+                mldcat.as_posix(),
+                "--input-profile",
+                "mldcat-ap",
+                "-o",
+                back.as_posix(),
+            ],
+        )
+        assert result.exit_code == 0, result.stdout
+        original = utils.load_json(aux_file)
+        assert utils.load_json(back) == original
+
+
+def test_map_ai4_rejects_non_mldcat(valid_instance_files):
+    """Test that an input that is not MLDCAT-AP is rejected."""
+    for aux in valid_instance_files:
+        result = runner.invoke(
+            app,
+            [
+                "map",
+                "ai4",
+                aux.as_posix(),
+                "--input-profile",
+                "mldcat-ap",
+            ],
+        )
+        assert result.exit_code == 1
+        assert "Error" in result.stderr

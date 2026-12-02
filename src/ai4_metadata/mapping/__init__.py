@@ -75,6 +75,56 @@ def map_file(
         typer.echo(mapping)
 
 
+def map_to_ai4(
+    profile: base.Profile,
+    from_file: pathlib.Path,
+    to_format: base.SupportedOutputFormats,
+    output: Optional[pathlib.Path],
+    metadata_version: Optional[metadata.MetadataVersions] = None,
+) -> None:
+    """Map a document from a profile back into AI4 metadata and write the result.
+
+    The input is not validated as AI4 metadata (that is the point: it is not); the
+    result is validated against the AI4 schema instead. ``metadata_version``
+    defaults to the version declared by the decoded document, or to the latest
+    when the document does not declare one.
+
+    Exit codes: 1 if the input is not a recognized document of the profile or the
+    decoded result is not valid AI4 metadata, 4 on unexpected errors.
+    """
+    if to_format not in (base.SupportedOutputFormats.jsonld,):
+        utils.format_rich_exit(
+            exceptions.InvalidMappingError(
+                msg=f"output format `{to_format.value}` not supported for AI4 "
+                "metadata; use `jsonld`."
+            ),
+            1,
+        )
+
+    document = utils.load_file(from_file)
+
+    try:
+        ai4 = profile.to_ai4(document)
+    except exceptions.InvalidMappingError as e:
+        utils.format_rich_exit(e, 1)
+
+    if metadata_version is None:
+        try:
+            metadata_version = metadata.MetadataVersions(ai4.get("metadata_version"))
+        except ValueError:
+            metadata_version = metadata.get_latest_version()
+    schema = metadata.get_schema(metadata_version)
+
+    try:
+        validate.validate_json(ai4, schema)
+    except exceptions.MetadataValidationError as e:
+        utils.format_rich_exit(e, 1)
+    except Exception as e:
+        utils.format_rich_exit(e, 4)
+
+    utils.dump_json(ai4, output)
+
+
 def _map_common(
     profile: base.Profile,
     from_file: pathlib.Path,
@@ -182,10 +232,48 @@ def _register_map_command(profile: base.Profile) -> None:
         _map_without_shacl.__doc__ = doc
 
 
+@app.command(name="ai4", help="Map a document back into AI4 metadata.")
+def _map_ai4(
+    from_file: Annotated[
+        pathlib.Path,
+        typer.Argument(help="File to map from."),
+    ],
+    to_format: Annotated[
+        base.SupportedOutputFormats,
+        typer.Option(
+            "--output-format",
+            help="Format to map to. Only `jsonld` (AI4 metadata JSON) is supported.",
+        ),
+    ] = base.SupportedOutputFormats.jsonld,
+    from_profile: Annotated[
+        base.SupportedInputProfiles,
+        typer.Option(
+            "--input-profile",
+            help="Profile the input file belongs to.",
+            show_default=False,
+        ),
+    ] = base.SupportedInputProfiles.ai4os,
+    output: Annotated[
+        Optional[pathlib.Path],
+        typer.Option("--output", "-o", help="Output file for generated mapping."),
+    ] = None,
+    metadata_version: Annotated[
+        Optional[metadata.MetadataVersions],
+        typer.Option(
+            help="AI4 application metadata version to validate the result against. "
+            "Defaults to the latest.",
+        ),
+    ] = None,
+) -> None:
+    """Map an MLDCAT-AP (or other supported) document back into AI4 metadata."""
+    profile = registry.get_profile(from_profile.value)
+    map_to_ai4(profile, from_file, to_format, output, metadata_version)
+
+
 # NOTE(aloga): the commands are registered from the registry, so a new profile
 # only needs to be added there (see registry.py).
 for _profile in registry.list_profiles():
     _register_map_command(registry.get_profile(_profile))
 
 
-__all__ = ["app", "fair4ml", "map_file", "mldcatap", "registry"]
+__all__ = ["app", "fair4ml", "map_file", "map_to_ai4", "mldcatap", "registry"]
