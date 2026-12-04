@@ -37,6 +37,71 @@ def test_get_latest_version():
     assert metadata.get_latest_version() != metadata.MetadataVersions.V1
 
 
+def test_latest_version_is_2_4_0():
+    """Test that 2.4.0 is the latest metadata version."""
+    assert metadata.get_latest_version() == metadata.MetadataVersions.V2_4_0
+
+
+def test_v2_4_0_has_author_and_creator():
+    """Test that the 2.4.0 schema adds author and creator fields."""
+    schema = metadata.get_schema(metadata.MetadataVersions.V2_4_0)
+    props = schema["properties"]
+    assert "author" in props, "2.4.0 schema is missing the author field"
+    assert "creator" in props, "2.4.0 schema is missing the creator field"
+    assert props["author"]["type"] == "array"
+    assert props["creator"]["type"] == "string"
+    # creator defaults to the platform name when not provided
+    assert props["creator"].get("default") == "AI4EOSC"
+
+
+def test_v2_3_0_has_no_author_or_creator():
+    """Test that the older 2.3.0 schema does not have the new fields."""
+    schema = metadata.get_schema(metadata.MetadataVersions.V2_3_0)
+    props = schema["properties"]
+    assert "author" not in props
+    assert "creator" not in props
+
+
+def test_author_and_creator_validate():
+    """Test that author and creator values pass the 2.4.0 schema validation."""
+    from ai4_metadata import validate
+
+    instance = {
+        "metadata_version": "2.4.0",
+        "title": "t",
+        "summary": "s",
+        "description": "d",
+        "links": {"source_code": "https://example.org"},
+        "libraries": ["TensorFlow"],
+        "tasks": ["Classification"],
+        "categories": ["AI4 inference"],
+        "tags": ["a"],
+        "author": ["Jane Doe", "John Smith"],
+        "creator": "AI4EOSC",
+    }
+    schema = metadata.get_schema(metadata.MetadataVersions.V2_4_0)
+    assert validate.validate_json(instance, schema) is None
+
+
+def test_creator_omitted_is_still_valid():
+    """Test that creator is optional (defaults to AI4EOSC), so omitting it is valid."""
+    from ai4_metadata import validate
+
+    instance = {
+        "metadata_version": "2.4.0",
+        "title": "t",
+        "summary": "s",
+        "description": "d",
+        "links": {"source_code": "https://example.org"},
+        "libraries": ["TensorFlow"],
+        "tasks": ["Classification"],
+        "categories": ["AI4 inference"],
+        "tags": ["a"],
+    }
+    schema = metadata.get_schema(metadata.MetadataVersions.V2_4_0)
+    assert validate.validate_json(instance, schema) is None
+
+
 def test_get_latest_schema_file():
     """Test that the latest schema file is correct."""
     assert (

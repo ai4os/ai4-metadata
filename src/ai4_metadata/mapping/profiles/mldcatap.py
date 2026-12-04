@@ -15,6 +15,7 @@ MetadataVersions = metadata.MetadataVersions
 
 _JSON_LD_CONTEXT = {
     MetadataVersions.V2: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
+    MetadataVersions.V2_4_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
     MetadataVersions.V2_3_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
     MetadataVersions.V2_2_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
     MetadataVersions.V2_1_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
