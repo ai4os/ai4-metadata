@@ -6,7 +6,7 @@
       "include-component-in-tag": false,
       "versioning": "prerelease",
       "prerelease-type": "rc.1",
-      "prerelease": true
+      "prerelease": false
     }
   }
 }
