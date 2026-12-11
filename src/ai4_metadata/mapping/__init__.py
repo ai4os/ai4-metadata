@@ -278,4 +278,4 @@ for _profile in registry.list_profiles():
     _register_map_command(registry.get_profile(_profile))
 
 
-__all__ = ["app", "fair4ml", "map_file", "map_to_ai4", "mldcatap", "registry"]
+__all__ = ["app", "fair4ml", "map_file", "map_to_ai4", "mldcatap", "oaidc", "registry"]
