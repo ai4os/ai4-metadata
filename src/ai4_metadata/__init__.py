@@ -10,7 +10,7 @@ from . import migrate
 from . import mapping
 from . import validate
 
-__version__ = "2.5.0-rc.1"
+__version__ = "2.5.0"
 
 
 def extract_version() -> str:
