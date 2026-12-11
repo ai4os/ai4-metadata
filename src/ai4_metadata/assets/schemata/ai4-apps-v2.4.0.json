@@ -231,7 +231,10 @@
         },
         "creator": {
             "description": "Creator / publisher of the Data Science application, used as the DataCite creator when none of the authors is suitable. Defaults to the platform name when not provided.",
-            "type": "string",
+            "type": ["string", "array"],
+            "items": {
+                "type": "string"
+            },
             "user_friendly": "Creator",
             "example": "AI4EOSC",
             "default": "AI4EOSC"
