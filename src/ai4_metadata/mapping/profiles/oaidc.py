@@ -1,27 +1,19 @@
 """Map AI4OS metadata to OAI Dublin Core XML."""
 
-import enum
-import pathlib
 from typing import Optional
-from typing_extensions import Annotated
-import xml.etree.ElementTree as ET
 
-import typer
+# Only construct and serialize XML; never parse external XML data.
+from xml.etree import ElementTree  # nosec B405
 
-from ai4_metadata import exceptions, utils
+from ai4_metadata import exceptions, metadata
+from ai4_metadata.mapping.profiles import base
 
 OAI_DC = "http://www.openarchives.org/OAI/2.0/oai_dc/"
 DC = "http://purl.org/dc/elements/1.1/"
 XSI = "http://www.w3.org/2001/XMLSchema-instance"
 SCHEMA_LOCATION = f"{OAI_DC} http://www.openarchives.org/OAI/2.0/oai_dc.xsd"
 
-app = typer.Typer(help="Map AI4OS metadata to OAI Dublin Core XML.")
-
-
-class SupportedOutputFormats(str, enum.Enum):
-    """Supported serializations for OAI Dublin Core."""
-
-    xml = "xml"
+SupportedOutputFormats = base.SupportedOutputFormats
 
 
 def _text(value: object, path: str) -> Optional[str]:
@@ -54,8 +46,65 @@ def _object(value: object, path: str) -> dict:
     return value
 
 
+class OAIDCProfile(base.Profile):
+    """Dublin Core literals rendered as an OAI DC XML document."""
+
+    name = "oai_dc"
+    description = "Map AI4OS metadata to OAI Dublin Core XML."
+    output_formats = (SupportedOutputFormats.xml,)
+    local_contexts = {}
+    shapes_file = None
+
+    def to_jsonld(
+        self, from_metadata: dict, metadata_version: metadata.MetadataVersions
+    ) -> dict:
+        """Map supported fields without requiring a registered input schema."""
+        return _to_jsonld(from_metadata)
+
+    def serialize(self, document: dict, to_format: SupportedOutputFormats) -> str:
+        """Render OAI DC XML, preserving literal order and repetitions."""
+        if to_format != SupportedOutputFormats.xml:
+            raise exceptions.InvalidMappingError(
+                msg=f"output format `{to_format}` not supported for "
+                f"`{self.name}` profile."
+            )
+        ElementTree.register_namespace("oai_dc", OAI_DC)
+        ElementTree.register_namespace("dc", DC)
+        ElementTree.register_namespace("xsi", XSI)
+        root = ElementTree.Element(
+            f"{{{OAI_DC}}}dc", {f"{{{XSI}}}schemaLocation": SCHEMA_LOCATION}
+        )
+        for field, values in document.items():
+            if field == "@context":
+                continue
+            for value in values:
+                ElementTree.SubElement(
+                    root, f"{{{DC}}}{field.removeprefix('dc:')}"
+                ).text = value["@value"]
+        return ElementTree.tostring(
+            root, encoding="utf-8", xml_declaration=True
+        ).decode("utf-8")
+
+
+PROFILE = OAIDCProfile()
+
+
 def generate_mapping(from_metadata: dict) -> str:
-    """Generate standalone OAI Dublin Core XML from the mapped fields only."""
+    """Keep the original Python API for catalog consumers such as PAPI.
+
+    Only mapped fields are validated. Full schema validation belongs to the CLI
+    or the caller, so proposed V3 metadata can still be converted directly.
+    """
+    return base.generate_mapping(
+        profile=PROFILE,
+        from_profile=base.SupportedInputProfiles.ai4os,
+        from_metadata=from_metadata,
+        to_format=SupportedOutputFormats.xml,
+    )
+
+
+def _to_jsonld(from_metadata: dict) -> dict:
+    """Build the literal document used by the profile serializer."""
     if not isinstance(from_metadata, dict):
         raise exceptions.InvalidMappingError("metadata: expected an object")
 
@@ -63,14 +112,11 @@ def generate_mapping(from_metadata: dict) -> str:
     if title is None:
         raise exceptions.InvalidMappingError("title: a nonblank string is required")
 
-    ET.register_namespace("oai_dc", OAI_DC)
-    ET.register_namespace("dc", DC)
-    ET.register_namespace("xsi", XSI)
-    root = ET.Element(f"{{{OAI_DC}}}dc", {f"{{{XSI}}}schemaLocation": SCHEMA_LOCATION})
+    document: dict = {"@context": {"dc": DC}}
 
     def add(name: str, value: Optional[str]) -> None:
         if value is not None:
-            ET.SubElement(root, f"{{{DC}}}{name}").text = value
+            document.setdefault(f"dc:{name}", []).append({"@value": value})
 
     add("title", title)
     authors = from_metadata.get("author")
@@ -106,39 +152,4 @@ def generate_mapping(from_metadata: dict) -> str:
     dates = _object(from_metadata.get("dates"), "dates")
     add("date", _text(dates.get("created"), "dates.created"))
     add("type", "Software")
-    return ET.tostring(root, encoding="utf-8", xml_declaration=True).decode("utf-8")
-
-
-@app.command(name="oai_dc", help="Map AI4OS metadata to OAI Dublin Core XML.")
-def _map(
-    from_file: Annotated[
-        pathlib.Path, typer.Argument(help="JSON or YAML file to map.")
-    ],
-    to_format: Annotated[
-        SupportedOutputFormats,
-        typer.Option("--output-format", help="Output serialization."),
-    ] = SupportedOutputFormats.xml,
-    output: Annotated[
-        Optional[pathlib.Path], typer.Option("--output", "-o", help="Output XML file.")
-    ] = None,
-) -> None:
-    """Load metadata and emit XML after validating the mapped fields."""
-    try:
-        mapping = generate_mapping(utils.load_file(from_file))
-        if output is None:
-            typer.echo(mapping)
-        else:
-            output.write_text(mapping, encoding="utf-8")
-    except exceptions.FileNotFoundError as error:
-        utils.format_rich_error(error)
-        raise typer.Exit(2)
-    except (
-        exceptions.InvalidFileError,
-        exceptions.InvalidMappingError,
-        UnicodeError,
-    ) as error:
-        utils.format_rich_error(error)
-        raise typer.Exit(1)
-    except OSError as error:
-        utils.format_rich_error(error)
-        raise typer.Exit(4)
+    return document

@@ -6,11 +6,13 @@ from ai4_metadata import exceptions
 from ai4_metadata.mapping.profiles import base
 from ai4_metadata.mapping.profiles import fair4ml
 from ai4_metadata.mapping.profiles import mldcatap
+from ai4_metadata.mapping.profiles import oaidc
 
 # NOTE(aloga): new profiles must be added here explicitly.
 _PROFILES: Dict[str, base.Profile] = {
     mldcatap.PROFILE.name: mldcatap.PROFILE,
     fair4ml.PROFILE.name: fair4ml.PROFILE,
+    oaidc.PROFILE.name: oaidc.PROFILE,
 }
 
 

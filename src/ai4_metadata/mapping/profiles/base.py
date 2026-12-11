@@ -27,8 +27,8 @@ class SupportedOutputFormats(str, enum.Enum):
 
     jsonld = "jsonld"
     ttl = "ttl"
-    xml = "xml"
     json = "json"
+    xml = "xml"
 
 
 class Profile(abc.ABC):
