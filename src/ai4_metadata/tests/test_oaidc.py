@@ -322,3 +322,30 @@ def test_cli_mapping_error_preserves_output(tmp_path, valid_dc_metadata):
     assert result.exit_code == 1
     assert "invalid XML" in result.stderr
     assert target.read_text() == "keep me"
+
+
+@pytest.mark.parametrize("authors", [None, [], ["Alice", "Bob"]])
+def test_creator_with_or_without_authors(authors):
+    """Export creator once, independently of the optional author list."""
+    data = {"title": "Example", "creator": "AI4OS & partners"}
+    if authors is not None:
+        data["author"] = authors
+    result = elements(oaidc.generate_mapping(data))
+    assert [value for name, value in result if name == "creator"] == [
+        *(authors or []),
+        data["creator"],
+    ]
+
+
+@pytest.mark.parametrize("creator", [None, "", "  "])
+def test_empty_creator(creator):
+    """Omit an absent or blank creator without dropping authors."""
+    data = {"title": "Example", "author": ["Alice"], "creator": creator}
+    result = elements(oaidc.generate_mapping(data))
+    assert [value for name, value in result if name == "creator"] == ["Alice"]
+
+
+def test_invalid_creator():
+    """Validate creator even when authors are absent."""
+    with pytest.raises(exceptions.InvalidMappingError, match="creator"):
+        oaidc.generate_mapping({"title": "Example", "creator": 123})
