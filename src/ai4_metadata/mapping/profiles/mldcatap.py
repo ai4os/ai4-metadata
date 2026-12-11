@@ -15,6 +15,7 @@ MetadataVersions = metadata.MetadataVersions
 
 _JSON_LD_CONTEXT = {
     MetadataVersions.V2: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
+    MetadataVersions.V2_4_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
     MetadataVersions.V2_3_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
     MetadataVersions.V2_2_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
     MetadataVersions.V2_1_0: f"{_url_prefix}/mldcat-ap-context-2.0.0.jsonld",
@@ -54,7 +55,11 @@ class MLDCATAPProfile(base.Profile):
 
     name = "mldcat-ap"
     description = "Map to MLDCAT-AP profile, with different renderings."
-    output_formats = (SupportedOutputFormats.jsonld, SupportedOutputFormats.ttl)
+    output_formats = (
+        SupportedOutputFormats.jsonld,
+        SupportedOutputFormats.ttl,
+        SupportedOutputFormats.xml,
+    )
     local_contexts = _LOCAL_CONTEXTS
     shapes_file = _ASSETS_DIR / "shacl/semic/mldcat-ap-2.1.0-SHACL.ttl"
 

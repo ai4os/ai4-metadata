@@ -7,3 +7,15 @@ __pycache__/
 coverage.xml
 build/
 dist/
+*.egg*
+*.log
+*.mo
+*.pyc
+*.swo
+*.swp
+*~
+docs/build
+dist
+.tox
+poetry.lock
+.vscode/launch.json

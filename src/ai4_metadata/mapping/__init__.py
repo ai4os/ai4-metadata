@@ -14,6 +14,7 @@ from ai4_metadata.mapping import registry
 from ai4_metadata.mapping.profiles import base
 from ai4_metadata.mapping.profiles import fair4ml
 from ai4_metadata.mapping.profiles import mldcatap
+from ai4_metadata.mapping.profiles import oaidc
 
 app = typer.Typer(help="Crosswalk between different metadata profiles and formats.")
 
@@ -52,27 +53,32 @@ def map_file(
         )
         utils.format_rich_exit(error, 1)
 
-    from_metadata = utils.load_file(from_file)
-    document = profile.to_jsonld(from_metadata, metadata_version)
+    try:
+        from_metadata = utils.load_file(from_file)
+        document = profile.to_jsonld(from_metadata, metadata_version)
 
-    if validate_shacl:
-        try:
-            report = profile.validate_shacl(document)
-        except exceptions.ShaclNotAvailableError as e:
-            utils.format_rich_exit(e, 5)
-        if not report.conforms:
-            utils.format_rich_exit(
-                exceptions.ShaclValidationError(profile.name, report.text),
-                1,
-            )
+        if validate_shacl:
+            try:
+                report = profile.validate_shacl(document)
+            except exceptions.ShaclNotAvailableError as e:
+                utils.format_rich_exit(e, 5)
+            if not report.conforms:
+                utils.format_rich_exit(
+                    exceptions.ShaclValidationError(profile.name, report.text),
+                    1,
+                )
 
-    mapping = profile.serialize(document, to_format)
+        mapping = profile.serialize(document, to_format)
 
-    if output:
-        with open(output, "wb") as f:
-            f.write(mapping.encode("utf-8"))
-    else:
-        typer.echo(mapping)
+        if output:
+            with open(output, "wb") as f:
+                f.write(mapping.encode("utf-8"))
+        else:
+            typer.echo(mapping)
+    except exceptions.InvalidMappingError as e:
+        utils.format_rich_exit(e, 1)
+    except OSError as e:
+        utils.format_rich_exit(e, 4)
 
 
 def map_to_ai4(
@@ -276,4 +282,4 @@ for _profile in registry.list_profiles():
     _register_map_command(registry.get_profile(_profile))
 
 
-__all__ = ["app", "fair4ml", "map_file", "map_to_ai4", "mldcatap", "registry"]
+__all__ = ["app", "fair4ml", "map_file", "map_to_ai4", "mldcatap", "oaidc", "registry"]

@@ -84,10 +84,11 @@ for data portals in Europe.
 In order to map the `ai4` metadata into the MLDCAT-AP profile you can use the
 `ai4-metadata map mldcat-ap` subcommand. The input metadata file must be in the
 `ai4` metadata format (YAML or JSON). You can specify what format the metadata
-should be rendered into, either JSON-LD (`jsonld`) or RDF Turtle (`ttl`).
+should be rendered into: JSON-LD (`jsonld`), RDF Turtle (`ttl`), or RDF/XML (`xml`).
 
-    $ ai4-metadata map mldcat-ap src/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.mldcat.jsonld
-    $ ai4-metadata map mldcat-ap src/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.mldcat.ttl
+    $ ai4-metadata map mldcat-ap src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.mldcat.jsonld
+    $ ai4-metadata map mldcat-ap src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.mldcat.ttl
+    $ ai4-metadata map mldcat-ap src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format xml --output sample-v2.mldcat.xml
 
 The JSON-LD contexts needed to render the RDF output are bundled with the
 package, so no network access is needed.
@@ -103,7 +104,7 @@ which installs [pySHACL](https://github.com/RDFLib/pySHACL):
 
 Then, use the `--shacl` option when mapping:
 
-    $ ai4-metadata map mldcat-ap src/assets/examples/sample-v2.mods.json --output-format ttl --shacl
+    $ ai4-metadata map mldcat-ap src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format ttl --shacl
 
 If the mapping does not conform to the shapes, the SHACL validation report is
 printed, nothing is written and the command exits with code `1`. If the `shacl`
@@ -136,11 +137,23 @@ In order to map the `ai4` metadata into the FAIR4ML profile you can use the
 `ai4` metadata format (YAML or JSON). You can specify what format the metadata
 should be rendered into, either JSON-LD (`jsonld`) or RDF Turtle (`ttl`):
 
-    $ ai4-metadata map fair4ml src/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.fair4ml.jsonld
-    $ ai4-metadata map fair4ml src/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.fair4ml.ttl
+    $ ai4-metadata map fair4ml src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.fair4ml.jsonld
+    $ ai4-metadata map fair4ml src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.fair4ml.ttl
 
 As with the MLDCAT-AP profile, the JSON-LD context needed to render the RDF
 output is bundled with the package, so no network access is needed.
+
+#### OAI Dublin Core profile
+
+The `oai_dc` profile exports standalone OAI Dublin Core XML:
+
+    $ ai4-metadata map oai_dc src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format xml --output sample-v2.oai_dc.xml
+
+The CLI validates the complete input against a supported AI4OS schema (currently
+V1/V2). The Python function `oaidc.generate_mapping(from_metadata=...)` validates
+only mapped fields, preserving support for catalog metadata and proposed V3 fields.
+The profile is available through `registry.get_profile("oai_dc")` and supports XML
+only. Its XML is an `oai_dc:dc` document, distinct from MLDCAT-AP RDF/XML.
 
 ### Metadata migration
 

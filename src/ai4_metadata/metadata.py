@@ -16,6 +16,7 @@ class MetadataVersions(str, enum.Enum):
     """Available versions of the AI4 metadata schema."""
 
     V2 = "2.3.0"
+    V2_4_0 = "2.4.0"
     V2_3_0 = "2.3.0"
     V2_2_0 = "2.2.0"
     V2_1_0 = "2.1.0"
@@ -24,7 +25,7 @@ class MetadataVersions(str, enum.Enum):
     V1 = "1.0.0"
 
 
-LATEST_METADATA_VERSION = MetadataVersions.V2
+LATEST_METADATA_VERSION = MetadataVersions.V2_4_0
 
 _metadata_version_files = {}
 for version in MetadataVersions:
