@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.0](https://github.com/ai4os/ai4-metadata/compare/v2.5.0-rc.1...v2.5.0) (2026-12-11)
+
+
+### Documentation
+
+* add FLUID-AI4EOSC funding to the README ([9daf8b4](https://github.com/ai4os/ai4-metadata/commit/9daf8b4b54ed11e7685e0632cafa8a0617fafa11))
+
 ## [2.5.0-rc.1](https://github.com/ai4os/ai4-metadata/compare/v2.4.2...v2.5.0-rc.1) (2026-12-02)
 
 
