@@ -68,7 +68,7 @@ pydocstyle = "^6.3.0"
 
 
 [tool.poetry.group.test-black.dependencies]
-black = "^24.8.0"
+black = ">=24.8,<27.0"
 
 
 [tool.poetry.group.test-bandit.dependencies]
