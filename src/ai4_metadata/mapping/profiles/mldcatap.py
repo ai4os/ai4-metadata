@@ -158,7 +158,6 @@ PROFILE = MLDCATAPProfile()
 generate_mapping = partial(base.generate_mapping, PROFILE)
 
 
-
 def format_link(key: str, value: str) -> Union[str, dict]:
     """Format a link to a URI object."""
     if key == "source_code":
