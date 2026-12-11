@@ -125,7 +125,11 @@ def _to_jsonld(from_metadata: dict) -> dict:
             raise exceptions.InvalidMappingError("author: expected a list of strings")
         for index, author in enumerate(authors):
             add("creator", _text(author, f"author[{index}]"))
-    add("creator", _text(from_metadata.get("creator"), "creator"))
+    creators = from_metadata.get("creator")
+    if not isinstance(creators, list):
+        creators = [creators]
+    for index, creator in enumerate(creators):
+        add("creator", _text(creator, f"creator[{index}]"))
 
     descriptions = set()
     for field in ("summary", "description"):

@@ -349,3 +349,55 @@ def test_invalid_creator():
     """Validate creator even when authors are absent."""
     with pytest.raises(exceptions.InvalidMappingError, match="creator"):
         oaidc.generate_mapping({"title": "Example", "creator": 123})
+
+
+@pytest.mark.parametrize("authors", [[], ["Alice", "Bob"]])
+@pytest.mark.parametrize(
+    "creators", [[], ["AI4EOSC"], ["IFCA & CSIC", "日本語", "IFCA & CSIC"]]
+)
+def test_multiple_creators(authors, creators):
+    """Preserve every creator once per occurrence, after the authors."""
+    result = elements(
+        oaidc.generate_mapping(
+            {"title": "Example", "author": authors, "creator": creators}
+        )
+    )
+    assert [value for name, value in result if name == "creator"] == authors + creators
+
+
+@pytest.mark.parametrize("creator", [[123], ["Valid", {}], {"name": "IFCA"}])
+def test_invalid_creator_values(creator):
+    """Reject non-string creator values."""
+    with pytest.raises(exceptions.InvalidMappingError, match="creator"):
+        oaidc.generate_mapping({"title": "Example", "creator": creator})
+
+
+@pytest.mark.parametrize("creator", ["IFCA", [], ["IFCA", "AI4EOSC"]])
+def test_cli_creator_forms(valid_dc_metadata, tmp_path, creator):
+    """Accept both creator forms through full schema validation and XML output."""
+    valid_dc_metadata["creator"] = creator
+    valid_dc_metadata["author"] = ["Alice", "Bob"]
+    source = tmp_path / "metadata.json"
+    source.write_text(json.dumps(valid_dc_metadata))
+    result = runner.invoke(
+        cli.app, ["map", "oai_dc", str(source), "--output-format", "xml"]
+    )
+    assert result.exit_code == 0, result.output
+    expected = [creator] if isinstance(creator, str) else creator
+    assert [value for name, value in elements(result.stdout) if name == "creator"] == [
+        "Alice",
+        "Bob",
+        *expected,
+    ]
+
+
+@pytest.mark.parametrize("creator", [123, {}, ["IFCA", 123]])
+def test_cli_rejects_invalid_creators(valid_dc_metadata, tmp_path, creator):
+    """Reject invalid creator types at the schema boundary."""
+    valid_dc_metadata["creator"] = creator
+    source = tmp_path / "metadata.json"
+    source.write_text(json.dumps(valid_dc_metadata))
+    result = runner.invoke(
+        cli.app, ["map", "oai_dc", str(source), "--output-format", "xml"]
+    )
+    assert result.exit_code == 1, result.output

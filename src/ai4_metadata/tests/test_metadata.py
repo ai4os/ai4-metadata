@@ -49,7 +49,8 @@ def test_v2_4_0_has_author_and_creator():
     assert "author" in props, "2.4.0 schema is missing the author field"
     assert "creator" in props, "2.4.0 schema is missing the creator field"
     assert props["author"]["type"] == "array"
-    assert props["creator"]["type"] == "string"
+    assert props["creator"]["type"] == ["string", "array"]
+    assert props["creator"]["items"]["type"] == "string"
     # creator defaults to the platform name when not provided
     assert props["creator"].get("default") == "AI4EOSC"
 
