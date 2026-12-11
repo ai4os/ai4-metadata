@@ -161,4 +161,7 @@ manual steps are needed.
 
 <img width=300 align="left" src="https://raw.githubusercontent.com/AI4EOSC/.github/ai4eosc/profile/EN-Funded.jpg" alt="Funded by the European Union" />
 
-This project has received funding from the European Union’s Horizon Research and Innovation programme under Grant agreement No. [101058593](https://cordis.europa.eu/project/id/101058593)
+This project has received funding from the European Union’s Horizon Research and Innovation programme under the following Grant Agreements:
+
+- [101058593](https://cordis.europa.eu/project/id/101058593) — AI4EOSC, *Artificial Intelligence for the European Open Science Cloud*.
+- [101292610](https://cordis.europa.eu/project/id/101292610) — FLUID-AI4EOSC, *FAIR Liquidity Unifying Interoperable Data and AI*.
