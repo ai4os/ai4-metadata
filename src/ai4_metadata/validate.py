@@ -108,17 +108,15 @@ def _main(
 
     If you provide the --shema option, it will override the --metadata-version option.
     """
-    if metadata_version is None:
-        metadata_version = metadata.get_latest_version()
-    schema_file = schema or metadata.get_schema(metadata_version)
+    metadata_version = metadata_version or metadata.get_latest_version()
+    schema_file = schema or metadata.get_schema_file_for_version(metadata_version)
 
     if len(metadata_file) > 1:
         msg = (
             "Validating multiple files is deprecated and will be removed in the next "
             "major version of the package, please validate each file separately."
         )
-        warnings.warn(msg, DeprecationWarning, stacklevel=2)
-        utils.format_rich_warning(DeprecationWarning(msg))
+        utils.warn_deprecated(msg)
 
     exit_code = 0
     for instance_file in metadata_file:
@@ -128,11 +126,9 @@ def _main(
         # invalid files, etc) and exit right away. For the rest of the exceptions we
         # just print the error and continue with the next file
         except (exceptions.FileNotFoundError, exceptions.InvalidFileError) as e:
-            utils.format_rich_error(e)
-            raise typer.Exit(2)
+            utils.format_rich_exit(e, 2)
         except exceptions.SchemaValidationError as e:
-            utils.format_rich_error(e)
-            raise typer.Exit(3)
+            utils.format_rich_exit(e, 3)
         except exceptions.MetadataValidationError as e:
             # This case does not need to exit, but to continue with the next file
             # and set the exit code to 1, so that at the end we exit with an error
@@ -141,8 +137,7 @@ def _main(
         except Exception as e:
             # If we arrive here is because we have an unexpected error, we print the
             # error and exit with an error code
-            utils.format_rich_error(e)
-            raise typer.Exit(4)
+            utils.format_rich_exit(e, 4)
         else:
             if not quiet:
                 utils.format_rich_ok(
@@ -158,11 +153,4 @@ def _validate_main():
     # script, in order to be compatible with previous versions of the package. However,
     # this will be not be supported in the next major version of the package, therfore
     # we mark it as deprecated and raise a warining
-    msg = (
-        "The 'ai4-metadata-validator' command is deprecated and will be removed "
-        "in the next major version of the package, please use 'ai4-metadata validate' "
-        "instead."
-    )
-    warnings.warn(msg, DeprecationWarning, stacklevel=2)
-    utils.format_rich_warning(DeprecationWarning(msg))
-    typer.run(_main)
+    utils.run_deprecated_script("validator", "validate", _main)

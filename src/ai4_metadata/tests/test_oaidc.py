@@ -3,13 +3,15 @@
 import copy
 import json
 import pathlib
-import xml.etree.ElementTree as ET
+from xml.etree import ElementTree
 
 import pytest
 import yaml
 from typer.testing import CliRunner
 
-from ai4_metadata import cli, exceptions
+from ai4_metadata import cli, exceptions, generate, metadata
+from ai4_metadata.mapping import registry
+from ai4_metadata.mapping.profiles import base
 from ai4_metadata.mapping.profiles import oaidc
 
 runner = CliRunner()
@@ -47,7 +49,7 @@ def elements(xml):
     """Return the ordered local element names and text from XML."""
     return [
         (child.tag.removeprefix(f"{{{oaidc.DC}}}"), child.text)
-        for child in ET.fromstring(xml)
+        for child in ElementTree.fromstring(xml)
     ]
 
 
@@ -55,7 +57,7 @@ def test_complete_mapping(dc_metadata):
     """Preserve mapping order, namespaces, repeated values, and original input."""
     original = copy.deepcopy(dc_metadata)
     xml = oaidc.generate_mapping(dc_metadata)
-    root = ET.fromstring(xml)
+    root = ElementTree.fromstring(xml)
     assert xml.startswith("<?xml")
     assert root.tag == f"{{{oaidc.OAI_DC}}}dc"
     assert root.attrib == {f"{{{oaidc.XSI}}}schemaLocation": oaidc.SCHEMA_LOCATION}
@@ -177,9 +179,20 @@ def test_proposed_v3_example():
     assert result[-1] == ("type", "Software")
     assert ("identifier", data["identifier"]) in result
     assert [value for name, value in result if name == "creator"] == data["author"]
-    cli_result = runner.invoke(cli.app, ["map", "oai_dc", str(path)])
-    assert cli_result.exit_code == 0, cli_result.output
-    assert elements(cli_result.stdout) == result
+    cli_result = runner.invoke(
+        cli.app,
+        [
+            "map",
+            "oai_dc",
+            str(path),
+            "--output-format",
+            "xml",
+            "--metadata-version",
+            "3.0.0",
+        ],
+    )
+    assert cli_result.exit_code == 2
+    assert "Error" in cli_result.stderr
 
 
 @pytest.mark.parametrize("authors", [None, [], [None, "", "  "]])
@@ -189,74 +202,123 @@ def test_empty_authors(authors):
     assert result == [("title", "Example"), ("type", "Software")]
 
 
+@pytest.fixture
+def valid_dc_metadata():
+    """Provide complete metadata accepted by the shared CLI schema validator."""
+    return json.loads(
+        json.dumps(generate.generate(metadata.get_latest_schema(), sample_values=True))
+    )
+
+
+def test_registered_profile(dc_metadata):
+    """Registry and compatibility API emit the same XML, including V3 fields."""
+    profile = registry.get_profile("oai_dc")
+    assert isinstance(profile, base.Profile)
+    assert profile.output_formats == (base.SupportedOutputFormats.xml,)
+    document = profile.to_jsonld(dc_metadata, metadata.MetadataVersions.V2)
+    assert document["@context"]["dc"] == oaidc.DC
+    assert document["dc:creator"] == [
+        {"@value": author} for author in dc_metadata["author"]
+    ]
+    assert base.generate_mapping(
+        profile, "ai4os", dc_metadata, "xml"
+    ) == oaidc.generate_mapping(dc_metadata)
+    with pytest.raises(exceptions.InvalidMappingError):
+        profile.serialize(document, base.SupportedOutputFormats.jsonld)
+
+
 @pytest.mark.parametrize("file_format", ["json", "yaml"])
 @pytest.mark.parametrize("output_file", [False, True])
-def test_cli_mapping(dc_metadata, tmp_path, file_format, output_file):
-    """Load JSON/YAML, accept default/explicit XML, and write UTF-8 or stdout."""
+def test_cli_mapping(valid_dc_metadata, tmp_path, file_format, output_file):
+    """Use shared schema validation and explicit XML with JSON or YAML input."""
     source = tmp_path / f"metadata.{file_format}"
     source.write_text(
         (
-            json.dumps(dc_metadata)
+            json.dumps(valid_dc_metadata)
             if file_format == "json"
-            else yaml.safe_dump(dc_metadata)
+            else yaml.safe_dump(valid_dc_metadata)
         ),
         encoding="utf-8",
     )
-    args = ["map", "oai_dc", str(source)]
+    args = ["map", "oai_dc", str(source), "--output-format", "xml"]
     target = tmp_path / "metadata.xml"
     if output_file:
-        args += ["--output-format", "xml", "-o", str(target)]
+        args += ["-o", str(target)]
     result = runner.invoke(cli.app, args)
     assert result.exit_code == 0, result.output
     xml = target.read_text(encoding="utf-8") if output_file else result.stdout
     if output_file:
         assert not result.stdout
-    assert elements(xml)[0] == ("title", dc_metadata["title"])
-    assert elements(xml)[-1] == ("type", "Software")
+    assert elements(xml) == elements(oaidc.generate_mapping(valid_dc_metadata))
 
 
-@pytest.mark.parametrize("content", ['{"title":', "[]", "{}", '{"title": 123}'])
-def test_cli_invalid_input_preserves_output(tmp_path, content):
-    """Invalid content reports an error before opening the destination."""
+@pytest.mark.parametrize(
+    "content, code", [('{"title":', 4), ("[]", 1), ("{}", 1), ('{"title": 123}', 1)]
+)
+def test_cli_invalid_input_preserves_output(tmp_path, content, code):
+    """Invalid input never opens the destination, using shared CLI exit codes."""
     source = tmp_path / "invalid.json"
     source.write_text(content)
     target = tmp_path / "existing.xml"
     target.write_text("keep me")
     result = runner.invoke(
-        cli.app, ["map", "oai_dc", str(source), "--output", str(target)]
+        cli.app,
+        ["map", "oai_dc", str(source), "--output-format", "xml", "-o", str(target)],
     )
-    assert result.exit_code == 1
+    assert result.exit_code == code, result.output
     assert "Error" in result.stderr
     assert not result.stdout
     assert target.read_text() == "keep me"
 
 
 def test_cli_missing_file(tmp_path):
-    """Missing input files return exit code 2."""
-    result = runner.invoke(cli.app, ["map", "oai_dc", str(tmp_path / "missing.json")])
-    assert result.exit_code == 2
+    """Missing input uses the shared CLI unexpected-error exit code."""
+    result = runner.invoke(
+        cli.app,
+        ["map", "oai_dc", str(tmp_path / "missing.json"), "--output-format", "xml"],
+    )
+    assert result.exit_code == 4
     assert "Error" in result.stderr
 
 
-def test_cli_invalid_format(tmp_path):
-    """Only XML is accepted as an output format."""
-    result = runner.invoke(
-        cli.app,
-        ["map", "oai_dc", str(tmp_path / "input.json"), "--output-format", "jsonld"],
-    )
-    assert result.exit_code == 2
-    assert result.stderr
-
-
-def test_cli_io_errors(tmp_path):
-    """Input and output I/O failures return exit code 4."""
+def test_cli_invalid_format(tmp_path, valid_dc_metadata):
+    """A globally known format is rejected when unsupported by this profile."""
     source = tmp_path / "metadata.json"
-    source.write_text('{"title": "Example"}')
+    source.write_text(json.dumps(valid_dc_metadata))
+    result = runner.invoke(
+        cli.app, ["map", "oai_dc", str(source), "--output-format", "jsonld"]
+    )
+    assert result.exit_code == 1
+    assert "not supported" in result.stderr
+
+
+def test_cli_io_errors(tmp_path, valid_dc_metadata):
+    """Input and output I/O failures use the shared CLI error path."""
+    source = tmp_path / "metadata.json"
+    source.write_text(json.dumps(valid_dc_metadata))
     for args in (
         [str(tmp_path)],
         [str(source), "-o", str(tmp_path)],
         [str(source), "-o", str(tmp_path / "missing" / "out.xml")],
     ):
-        result = runner.invoke(cli.app, ["map", "oai_dc", *args])
+        result = runner.invoke(
+            cli.app, ["map", "oai_dc", *args, "--output-format", "xml"]
+        )
         assert result.exit_code == 4
         assert "Error" in result.stderr
+
+
+def test_cli_mapping_error_preserves_output(tmp_path, valid_dc_metadata):
+    """XML-specific validation runs before writing any destination content."""
+    valid_dc_metadata["title"] = "Invalid\x00title"
+    source = tmp_path / "metadata.json"
+    source.write_text(json.dumps(valid_dc_metadata))
+    target = tmp_path / "existing.xml"
+    target.write_text("keep me")
+    result = runner.invoke(
+        cli.app,
+        ["map", "oai_dc", str(source), "--output-format", "xml", "-o", str(target)],
+    )
+    assert result.exit_code == 1
+    assert "invalid XML" in result.stderr
+    assert target.read_text() == "keep me"

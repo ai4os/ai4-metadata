@@ -104,25 +104,21 @@ def _main(
     ] = None,
 ):
     """Generate an AI4 metadata schema."""
-    if metadata_version is None:
-        metadata_version = metadata.get_latest_version()
-    schema = metadata.get_schema(metadata_version)
+    metadata_version, schema = metadata.get_version_and_schema(metadata_version)
 
     try:
         generated_json = generate(schema, sample_values, required)
     except exceptions.InvalidSchemaError as e:
         schema_file = metadata.get_schema_file(metadata_version)
         e = exceptions.InvalidSchemaError(schema_file, e.e)
-        utils.format_rich_error(e)
-        raise typer.Exit(1)
+        utils.format_rich_exit(e, 1)
 
     utils.dump_json(generated_json, output)
 
     try:
         validate.validate(generated_json, schema)
     except exceptions.MetadataValidationError as e:
-        utils.format_rich_error(e)
-        raise typer.Exit(1)
+        utils.format_rich_exit(e, 1)
 
     if output:
         utils.format_rich_ok(

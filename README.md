@@ -84,21 +84,75 @@ for data portals in Europe.
 In order to map the `ai4` metadata into the MLDCAT-AP profile you can use the
 `ai4-metadata map mldcat-ap` subcommand. The input metadata file must be in the
 `ai4` metadata format (YAML or JSON). You can specify what format the metadata
-should be rendered into: JSON-LD (`jsonld`), RDF Turtle (`ttl`), or RDF/XML (`xml`).
+should be rendered into, JSON-LD (`jsonld`), RDF Turtle (`ttl`), or RDF/XML (`xml`).
 
-    $ ai4-metadata map mldcat-ap src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.mldcat.jsonld
-    $ ai4-metadata map mldcat-ap src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.mldcat.ttl
-    $ ai4-metadata map mldcat-ap src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format xml --output sample-v2.mldcat.xml
+    $ ai4-metadata map mldcat-ap src/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.mldcat.jsonld
+    $ ai4-metadata map mldcat-ap src/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.mldcat.ttl
+
+The JSON-LD contexts needed to render the RDF output are bundled with the
+package, so no network access is needed.
+
+#### SHACL validation (optional)
+
+The generated mapping can be validated against the official
+[MLDCAT-AP 2.1.0 SHACL shapes](https://semiceu.github.io/MLDCAT-AP/releases/2.1.0/),
+which are bundled with the package. This requires the optional `shacl` extra,
+which installs [pySHACL](https://github.com/RDFLib/pySHACL):
+
+    $ pip install 'ai4-metadata[shacl]'
+
+Then, use the `--shacl` option when mapping:
+
+    $ ai4-metadata map mldcat-ap src/assets/examples/sample-v2.mods.json --output-format ttl --shacl
+
+If the mapping does not conform to the shapes, the SHACL validation report is
+printed, nothing is written and the command exits with code `1`. If the `shacl`
+extra is not installed, the command exits with code `5`.
+
+The same validation is available from Python:
+
+```python
+from ai4_metadata import metadata, utils
+from ai4_metadata.mapping import registry
+
+profile = registry.get_profile("mldcat-ap")
+document = profile.to_jsonld(
+    utils.load_file("sample-v2.mods.json"), metadata.MetadataVersions.V2
+)
+report = profile.validate_shacl(document)
+print(report.conforms)
+print(report.text)
+```
+
+#### FAIR4ML profile
+
+We also support the [FAIR4ML](https://w3id.org/fair4ml) profile defined by the
+[RDA FAIR4ML Task Force](https://www.rdahub.org/fair4ml/). FAIR4ML is a JSON-LD
+profile that describes machine learning models in a FAIR way, and is meant to be
+consumed by tools such as [FAIR4ML-Score](https://w3id.org/fair4ml/score).
+
+In order to map the `ai4` metadata into the FAIR4ML profile you can use the
+`ai4-metadata map fair4ml` subcommand. The input metadata file must be in the
+`ai4` metadata format (YAML or JSON). You can specify what format the metadata
+should be rendered into, either JSON-LD (`jsonld`) or RDF Turtle (`ttl`):
+
+    $ ai4-metadata map fair4ml src/assets/examples/sample-v2.mods.json --output-format jsonld --output sample-v2.fair4ml.jsonld
+    $ ai4-metadata map fair4ml src/assets/examples/sample-v2.mods.json --output-format ttl --output sample-v2.fair4ml.ttl
+
+As with the MLDCAT-AP profile, the JSON-LD context needed to render the RDF
+output is bundled with the package, so no network access is needed.
 
 #### OAI Dublin Core profile
 
-The `oai_dc` profile maps AI4OS metadata in JSON or YAML format to an OAI Dublin
-Core XML document:
+The `oai_dc` profile exports standalone OAI Dublin Core XML:
 
-    $ ai4-metadata map oai_dc src/ai4_metadata/assets/examples/sample-v2.mods.json --output sample-v2.oai_dc.xml
+    $ ai4-metadata map oai_dc src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format xml --output sample-v2.oai_dc.xml
 
-XML is the default and only supported output format. Omit `--output` to print
-the result to stdout.
+The CLI validates the complete input against a supported AI4OS schema (currently
+V1/V2). The Python function `oaidc.generate_mapping(from_metadata=...)` validates
+only mapped fields, preserving support for catalog metadata and proposed V3 fields.
+The profile is available through `registry.get_profile("oai_dc")` and supports XML
+only. Its XML is an `oai_dc:dc` document, distinct from MLDCAT-AP RDF/XML.
 
 ### Metadata migration
 
