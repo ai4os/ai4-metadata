@@ -15,7 +15,6 @@ from sphinx.util import logging
 
 import ai4_metadata
 
-
 LOG = logging.getLogger(__name__)
 
 classes = ["category", "library", "tasktype"]
