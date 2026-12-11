@@ -1,7 +1,9 @@
 """Map AI4OS metadata to OAI Dublin Core XML."""
 
 from typing import Optional
-from xml.etree import ElementTree
+
+# Only construct and serialize XML; never parse external XML data.
+from xml.etree import ElementTree  # nosec B405
 
 from ai4_metadata import exceptions, metadata
 from ai4_metadata.mapping.profiles import base
