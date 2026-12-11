@@ -14,6 +14,7 @@ from ai4_metadata.mapping import registry
 from ai4_metadata.mapping.profiles import base
 from ai4_metadata.mapping.profiles import fair4ml
 from ai4_metadata.mapping.profiles import mldcatap
+from ai4_metadata.mapping.profiles import oaidc
 
 app = typer.Typer(help="Crosswalk between different metadata profiles and formats.")
 
@@ -281,4 +282,4 @@ for _profile in registry.list_profiles():
     _register_map_command(registry.get_profile(_profile))
 
 
-__all__ = ["app", "fair4ml", "map_file", "map_to_ai4", "mldcatap", "registry"]
+__all__ = ["app", "fair4ml", "map_file", "map_to_ai4", "mldcatap", "oaidc", "registry"]
