@@ -1,6 +1,6 @@
 {
     "metadata_version": "3.0.0",
-    "identifier": "sample-v3.mods.json", 
+    "identifier": "sample-v3.mods.json",
     "author": ["Author1", "Author2"],
     "title": "DEEP OC Massive Online Data Streams",
     "summary": "Massive Online Data Streams analysis",

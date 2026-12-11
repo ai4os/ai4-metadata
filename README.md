@@ -145,13 +145,15 @@ output is bundled with the package, so no network access is needed.
 
 #### OAI Dublin Core profile
 
-The `oai_dc` profile maps AI4OS metadata in JSON or YAML format to an OAI Dublin
-Core XML document:
+The `oai_dc` profile exports standalone OAI Dublin Core XML:
 
-    $ ai4-metadata map oai_dc src/ai4_metadata/assets/examples/sample-v2.mods.json --output sample-v2.oai_dc.xml
+    $ ai4-metadata map oai_dc src/ai4_metadata/assets/examples/sample-v2.mods.json --output-format xml --output sample-v2.oai_dc.xml
 
-XML is the default and only supported output format. Omit `--output` to print
-the result to stdout.
+The CLI validates the complete input against a supported AI4OS schema (currently
+V1/V2). The Python function `oaidc.generate_mapping(from_metadata=...)` validates
+only mapped fields, preserving support for catalog metadata and proposed V3 fields.
+The profile is available through `registry.get_profile("oai_dc")` and supports XML
+only. Its XML is an `oai_dc:dc` document, distinct from MLDCAT-AP RDF/XML.
 
 ### Metadata migration
 
