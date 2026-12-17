@@ -105,7 +105,7 @@ rdflib = "^7.1.4"
 
 
 [tool.poetry.group.tests.dependencies]
-pyld = "^2.0.4"
+pyld = ">=2.0.4,<4.0.0"
 
 
 [tool.poetry.group.mypy.dependencies]
